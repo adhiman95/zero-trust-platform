@@ -1,0 +1,59 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-restricted-security-context
+  annotations:
+    policies.kyverno.io/title: Require Restricted Container Security Context
+    policies.kyverno.io/category: Container Security
+    policies.kyverno.io/severity: high
+spec:
+  validationActions:
+    - Deny
+
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ""
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - pods
+
+  variables:
+    - name: allContainers
+      expression: >-
+        object.spec.containers +
+        object.spec.?initContainers.orValue([]) +
+        object.spec.?ephemeralContainers.orValue([])
+
+  validations:
+    - expression: >-
+        object.metadata.namespace != 'demo-app' ||
+        variables.allContainers.all(c,
+          has(c.securityContext) &&
+          has(c.securityContext.allowPrivilegeEscalation) &&
+          c.securityContext.allowPrivilegeEscalation == false &&
+          has(c.securityContext.capabilities) &&
+          has(c.securityContext.capabilities.drop) &&
+          'ALL' in c.securityContext.capabilities.drop &&
+          (
+            (
+              has(c.securityContext.seccompProfile) &&
+              c.securityContext.seccompProfile.type == 'RuntimeDefault'
+            ) ||
+            (
+              !has(c.securityContext.seccompProfile) &&
+              has(object.spec.securityContext) &&
+              has(object.spec.securityContext.seccompProfile) &&
+              object.spec.securityContext.seccompProfile.type == 'RuntimeDefault'
+            )
+          )
+        )
+      message: >-
+        Every container must disable privilege escalation,
+        drop all Linux capabilities, and use the RuntimeDefault
+        seccomp profile. Seccomp may be configured at Pod or
+        container level. This policy is enforced in demo-app only.
