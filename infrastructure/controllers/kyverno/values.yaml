@@ -1,0 +1,16 @@
+admissionController:
+  replicas: 1
+  autoscaling:
+    enabled: false
+
+backgroundController:
+  enabled: true
+  replicas: 1
+
+cleanupController:
+  enabled: true
+  replicas: 1
+
+reportsController:
+  enabled: true
+  replicas: 1
