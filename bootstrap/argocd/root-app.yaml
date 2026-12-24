@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: zero-trust-root
+  namespace: argocd
+spec:
+  project: zero-trust-platform
+
+  source:
+    repoURL: https://github.com/adhiman95/zero-trust-platform.git
+    targetRevision: main
+    path: infrastructure/applications
+    directory:
+      recurse: true
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false
