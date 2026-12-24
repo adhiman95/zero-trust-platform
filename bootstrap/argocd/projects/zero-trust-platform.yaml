@@ -8,6 +8,7 @@ spec:
 
   sourceRepos:
     - https://github.com/adhiman95/zero-trust-platform.git
+    - https://kyverno.github.io/kyverno/
 
   destinations:
     - namespace: argocd
