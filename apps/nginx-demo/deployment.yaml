@@ -33,7 +33,7 @@ spec:
 
       containers:
         - name: nginx
-          image: nginxinc/nginx-unprivileged:broken-lab-tag
+          image: nginxinc/nginx-unprivileged:stable-alpine
           imagePullPolicy: IfNotPresent
 
           ports:
