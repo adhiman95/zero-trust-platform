@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-demo
+  namespace: demo-app
+  labels:
+    app.kubernetes.io/name: nginx-demo
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: nginx-demo
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
