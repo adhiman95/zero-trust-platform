@@ -1,0 +1,56 @@
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedImageValidatingPolicy
+metadata:
+  name: verify-nginx-image-signature
+  namespace: demo-app
+spec:
+  evaluation:
+    admission:
+      enabled: true
+    background:
+      enabled: false
+
+  validationActions:
+    - Deny
+
+  failurePolicy: Fail
+
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ""
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - pods
+        scope: Namespaced
+
+  matchImageReferences:
+    - glob: "ghcr.io/adhiman95/nginx-unprivileged*"
+
+  attestors:
+    - name: cosign
+      cosign:
+        key:
+          data: |-
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEhu2e3LqAPBQ7QkundejWveXGPuqB
+            Asxu8m19ivx0xkM3/NtF83Fh8Wve6mjaEGMKrJUn0ss6l17J3oizMCJw5g==
+            -----END PUBLIC KEY-----
+        ctlog:
+          insecureIgnoreTlog: true
+        source:
+          repository: ghcr.io/adhiman95/nginx-unprivileged
+
+  validationConfigurations:
+    mutateDigest: false
+    required: true
+    verifyDigest: true
+
+  validations:
+    - expression: >-
+        images.containers.map(image, verifyImageSignatures(image, [attestors.cosign])).all(e, e > 0)
+      message: "NGINX image must have a valid Cosign signature from the trusted public key."
