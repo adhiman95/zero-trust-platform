@@ -26,6 +26,7 @@ spec:
           - UPDATE
         resources:
           - pods
+          - pods/ephemeralcontainers
         scope: Namespaced
 
   matchImageReferences:
@@ -50,7 +51,14 @@ spec:
     required: true
     verifyDigest: true
 
+  variables:
+    - name: allImages
+      expression: >-
+        images.?containers.orValue([])
+        + images.?initContainers.orValue([])
+        + images.?ephemeralContainers.orValue([])
+
   validations:
     - expression: >-
-        images.containers.map(image, verifyImageSignatures(image, [attestors.cosign])).all(e, e > 0)
+        variables.allImages.map(image, verifyImageSignatures(image, [attestors.cosign])).all(e, e > 0)
       message: "NGINX image must have a valid Cosign signature from the trusted public key."
