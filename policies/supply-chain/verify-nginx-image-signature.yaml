@@ -42,7 +42,12 @@ spec:
             Asxu8m19ivx0xkM3/NtF83Fh8Wve6mjaEGMKrJUn0ss6l17J3oizMCJw5g==
             -----END PUBLIC KEY-----
         ctlog:
-          insecureIgnoreTlog: true
+          rekorPubKey: |-
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2G2Y+2tabdTV5BcGiBIx0a9fAFwr
+            kBbmLSGtks4L3qX6yYY0zufBnhC8Ur/iy55GhWP/9A/bY2LhC30M9+RYtw==
+            -----END PUBLIC KEY-----
+          url: https://rekor.sigstore.dev
         source:
           repository: ghcr.io/adhiman95/nginx-unprivileged
 
